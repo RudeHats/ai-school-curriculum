@@ -8,7 +8,7 @@ Std 7 to Std 12, built from the curriculum planner source document.
 - `index.html` — self-contained page (inline CSS and JS): program path, Std 7
   period-by-period planner, tools students build, learning outcomes, and the
   three-entry-point comparison table.
-- `logo.svg` — brand mark used by the page and as favicon.
+- `logo.png` — VISIO brand mark used in the header, footer, and as favicon.
 - `AI-integrated-school-curriculum.md` — the original curriculum source.
 
 ## Run it

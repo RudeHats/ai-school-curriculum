@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI-Integrated School Curriculum · VISIO IT Solutions</title>
+  <meta name="description" content="A class-by-class AI curriculum planner from Std 7 to Std 12 by VISIO IT Solutions. Every student starts from scratch, learns at their own pace, and builds real AI tools at every level." />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --ink: #0b1020;
+      --ink-2: #161c33;
+      --paper: #f6f6fb;
+      --white: #ffffff;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --amber-soft: #fff4dd;
+      --muted: #5b6079;
+      --line: #e4e3f0;
+      --radius-lg: 24px;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 40px 90px -45px rgba(11, 16, 32, 0.45);
+      --shadow: 0 18px 50px -30px rgba(11, 16, 32, 0.35);
+      --wrap: 1140px;
+      --font-display: "Sora", "Inter", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+    p { margin: 0; }
+    a { color: inherit; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    button { font: inherit; }
+
+    .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+
+    .skip-link {
+      position: absolute; left: 1rem; top: -100px; z-index: 100;
+      background: var(--white); color: var(--ink); padding: 0.6rem 1rem;
+      border-radius: 8px; box-shadow: var(--shadow);
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* ---------- Reading progress ---------- */
+    .progress {
+      position: fixed; inset: 0 auto auto 0; z-index: 60;
+      height: 3px; width: 0;
+      background: linear-gradient(90deg, var(--indigo), var(--cyan), var(--amber));
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 16, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding-block: 0.85rem;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--white); }
+    .brand-mark {
+      display: grid; place-items: center;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet) 55%, var(--cyan));
+      box-shadow: 0 10px 24px -10px rgba(124, 58, 237, 0.8);
+      flex: none;
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-text strong { font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.02em; }
+    .brand-text span { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+
+    .nav { display: flex; align-items: center; gap: 0.35rem; }
+    .nav a {
+      color: rgba(255, 255, 255, 0.75); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500;
+      padding: 0.5rem 0.8rem; border-radius: 999px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav a:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+    .nav .nav-cta {
+      color: var(--ink); background: var(--white); margin-left: 0.25rem;
+      padding: 0.5rem 1rem;
+    }
+    .nav .nav-cta:hover { background: #e9e7ff; color: var(--ink); }
+
+    .nav-toggle {
+      display: none; align-items: center; gap: 0.4rem;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--white); border-radius: 999px; padding: 0.45rem 0.9rem;
+      font-size: 0.85rem; cursor: pointer;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; overflow: hidden;
+      background: var(--ink);
+      color: var(--white);
+      padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(6rem, 12vw, 8.5rem);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(60% 50% at 15% 0%, rgba(79, 70, 229, 0.45), transparent 65%),
+        radial-gradient(45% 45% at 90% 10%, rgba(6, 182, 212, 0.30), transparent 70%),
+        radial-gradient(40% 40% at 70% 90%, rgba(245, 158, 11, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%);
+    }
+    .hero-inner { position: relative; max-width: 880px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.66);
+      margin-bottom: 1.4rem;
+    }
+    .eyebrow::before {
+      content: ""; width: 26px; height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+    }
+    .hero h1 {
+      font-size: clamp(2.3rem, 5.4vw, 4rem);
+      font-weight: 800; letter-spacing: -0.035em;
+      max-width: 18ch;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(92deg, #a5b4fc, #67e8f9 55%, #fcd34d);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero .lead {
+      margin-top: 1.4rem; max-width: 62ch;
+      font-size: clamp(1rem, 1.6vw, 1.13rem);
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
+    .hero-chips li {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.83rem; font-weight: 500; color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.42rem 0.85rem; border-radius: 999px;
+    }
+    .hero-chips li strong { color: var(--white); font-weight: 700; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      text-decoration: none; font-weight: 600; font-size: 0.95rem;
+      padding: 0.78rem 1.35rem; border-radius: 999px;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-light { background: var(--white); color: var(--ink); box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.55); }
+    .btn-ghost { color: var(--white); border: 1px solid rgba(255, 255, 255, 0.28); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* Level ladder overlapping hero */
+    .ladder-wrap { position: relative; margin-top: -4.5rem; z-index: 2; }
+    .ladder {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem;
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius-lg); padding: 0.7rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .ladder-step {
+      display: flex; flex-direction: column; gap: 0.15rem;
+      padding: 0.85rem 0.9rem; border-radius: 14px;
+      text-decoration: none; color: var(--ink);
+      transition: background 0.2s;
+    }
+    .ladder-step:hover { background: #f3f2ff; }
+    .ladder-step.is-current { background: linear-gradient(140deg, #eef0ff, #f4fbff); box-shadow: inset 0 0 0 1px #ddd9ff; }
+    .ladder-step .lvl {
+      font-family: var(--font-display); font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo);
+    }
+    .ladder-step strong { font-family: var(--font-display); font-size: 0.95rem; }
+    .ladder-step span.cls { font-size: 0.74rem; color: var(--muted); }
+
+    /* ---------- Sections ---------- */
+    section { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+    .section-head { max-width: 720px; margin-bottom: 2.4rem; }
+    .kicker {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.17em; text-transform: uppercase;
+      color: var(--indigo); margin-bottom: 0.8rem;
+    }
+    .section-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; }
+    .section-head p { margin-top: 0.9rem; color: var(--muted); max-width: 60ch; }
+
+    /* ---------- Path + legend ---------- */
+    .path-card {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius-lg); padding: clamp(1.4rem, 3vw, 2.2rem);
+      box-shadow: var(--shadow);
+    }
+    .path-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.6rem; }
+    .path-top h3 { font-size: 1.15rem; }
+    .path-top .path-note { font-size: 0.85rem; color: var(--muted); }
+    .path-track {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem;
+      counter-reset: step;
+    }
+    .path-node {
+      position: relative; padding: 1.1rem 1rem;
+      border-radius: 14px; background: #f7f6ff;
+      border: 1px solid #eceafe;
+    }
+    .path-node::before {
+      counter-increment: step; content: counter(step);
+      display: grid; place-items: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--ink); color: var(--white);
+      font-family: var(--font-display); font-size: 0.75rem; font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+    .path-node strong { display: block; font-family: var(--font-display); font-size: 0.92rem; }
+    .path-node span { font-size: 0.78rem; color: var(--muted); }
+    .path-node:last-child { background: linear-gradient(140deg, #fff8ec, #fff); border-color: #f4e3c0; }
+    .path-node:last-child::before { background: var(--amber); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .legend li {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.82rem; color: var(--muted);
+      background: #fbfaff; border: 1px solid var(--line);
+      padding: 0.42rem 0.8rem; border-radius: 999px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .dot.regular { background: #22c55e; }
+    .dot.board { background: var(--amber); }
+    .dot.upcoming { background: #c7c9d9; }
+
+    /* ---------- Std 7 level ---------- */
+    .level-hero {
+      position: relative; overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(130deg, #141a33 0%, #221c4d 55%, #0f2b3d 100%);
+      color: var(--white);
+      padding: clamp(1.8rem, 4vw, 3rem);
+      box-shadow: var(--shadow-lg);
+    }
+    .level-hero::after {
+      content: ""; position: absolute; right: -80px; top: -80px;
+      width: 340px; height: 340px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.28), transparent 65%);
+      pointer-events: none;
+    }
+    .level-badge {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      color: #c7d2fe; margin-bottom: 1rem;
+    }
+    .level-badge .pill {
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.25rem 0.6rem; border-radius: 999px; letter-spacing: 0.1em;
+    }
+    .level-hero h2 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; }
+    .level-hero h2 span { color: #a5b4fc; }
+    .level-hero > p { margin-top: 1rem; max-width: 62ch; color: rgba(255, 255, 255, 0.74); }
+    .level-stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem; margin-top: 2rem;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px; padding: 0.9rem 1rem;
+    }
+    .stat strong { display: block; font-family: var(--font-display); font-size: 1.05rem; }
+    .stat span { font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.58); }
+    .cert {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+      margin-top: 1.4rem; padding: 1rem 1.2rem;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(245, 158, 11, 0.5);
+    }
+    .cert svg { width: 30px; height: 30px; color: #fcd34d; flex: none; }
+    .cert p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.7); }
+    .cert strong { display: block; color: var(--white); font-family: var(--font-display); font-size: 1rem; }
+
+    /* ---------- Planner ---------- */
+    .planner-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin: 3rem 0 1.2rem; }
+    .planner-head h3 { font-size: clamp(1.4rem, 2.8vw, 1.9rem); }
+    .planner-head p { max-width: 60ch; color: var(--muted); font-size: 0.93rem; margin-top: 0.5rem; }
+    .total-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--ink); color: var(--white);
+      padding: 0.5rem 1rem; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+    }
+    .total-pill strong { font-family: var(--font-display); font-size: 1rem; }
+
+    .units { display: grid; gap: 0.8rem; }
+    .unit {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+    .unit[open] { box-shadow: var(--shadow); border-color: #d8d4f7; }
+    .unit summary {
+      display: grid;
+      grid-template-columns: minmax(88px, 0.6fr) minmax(0, 2.4fr) auto auto;
+      align-items: center; gap: 1rem;
+      padding: 1.05rem 1.2rem;
+      cursor: pointer; list-style: none;
+    }
+    .unit summary::-webkit-details-marker { display: none; }
+    .unit summary:focus-visible { outline-offset: -3px; }
+    .month {
+      font-family: var(--font-display); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--indigo); background: #eeecff;
+      padding: 0.35rem 0.6rem; border-radius: 8px; text-align: center;
+      white-space: nowrap;
+    }
+    .unit-title { min-width: 0; }
+    .unit-title strong { display: block; font-family: var(--font-display); font-size: 1rem; }
+    .unit-title span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+    .unit-title span b { color: var(--ink); font-weight: 600; }
+    .periods {
+      display: inline-flex; align-items: baseline; gap: 0.3rem;
+      font-size: 0.78rem; color: var(--muted); white-space: nowrap;
+    }
+    .periods strong { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+    .chev { width: 20px; height: 20px; color: var(--muted); transition: transform 0.25s; flex: none; }
+    .unit[open] .chev { transform: rotate(180deg); }
+
+    .unit-body { padding: 0 1.2rem 1.2rem; border-top: 1px solid var(--line); }
+    .unit-body > .tools-line {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      padding: 0.9rem 0 0.4rem;
+    }
+    .tag {
+      font-size: 0.72rem; font-weight: 600;
+      padding: 0.25rem 0.6rem; border-radius: 999px;
+      background: #f2f1fa; color: #4a4e6b; border: 1px solid #e7e5f5;
+    }
+    .tag.output { background: var(--amber-soft); color: #92580a; border-color: #f6e2b8; }
+    .period-list { display: grid; gap: 0.35rem; margin-top: 0.5rem; }
+    .period-item {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0.9rem;
+      padding: 0.75rem 0.8rem; border-radius: 12px;
+      transition: background 0.2s;
+    }
+    .period-item:hover { background: #fafaff; }
+    .p-num {
+      display: grid; place-items: center; align-self: start;
+      width: 44px; height: 30px; border-radius: 8px;
+      background: #f1effc; color: var(--indigo);
+      font-family: var(--font-display); font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .period-item h4 { font-family: var(--font-body); font-size: 0.93rem; font-weight: 600; letter-spacing: 0; }
+    .period-item p { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+    .output {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      margin-top: 0.45rem; font-size: 0.76rem; font-weight: 600;
+      color: #92580a; background: var(--amber-soft);
+      border: 1px solid #f6e2b8;
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    .output::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+
+    /* ---------- Tools / outcomes ---------- */
+    .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem; margin-top: 3rem; align-items: start; }
+    .card {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius-lg); padding: clamp(1.4rem, 3vw, 2rem);
+    }
+    .card h3 { font-size: 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+    .card h3 svg { width: 22px; height: 22px; color: var(--indigo); flex: none; }
+    .card .sub { font-size: 0.86rem; color: var(--muted); margin-top: 0.35rem; }
+    .tool-grid { display: grid; gap: 0.6rem; margin-top: 1.3rem; }
+    .tool {
+      display: flex; gap: 0.9rem; align-items: flex-start;
+      padding: 0.9rem 1rem; border-radius: 14px;
+      background: #faf9ff; border: 1px solid #efedfb;
+    }
+    .tool .ic {
+      display: grid; place-items: center; flex: none;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #eef0ff, #e6fbff); color: var(--indigo);
+    }
+    .tool .ic svg { width: 19px; height: 19px; }
+    .tool strong { display: block; font-size: 0.92rem; font-family: var(--font-display); }
+    .tool span { font-size: 0.81rem; color: var(--muted); }
+
+    .checklist { display: grid; gap: 0.65rem; margin-top: 1.3rem; }
+    .checklist li { display: flex; gap: 0.7rem; font-size: 0.92rem; align-items: flex-start; }
+    .checklist li svg { width: 20px; height: 20px; color: #16a34a; flex: none; margin-top: 0.1rem; }
+
+    .outputs-cloud { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.2rem; }
+    .outputs-cloud span {
+      font-size: 0.76rem; font-weight: 500;
+      padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: #f6f5fc; border: 1px solid #e9e7f6; color: #4a4e6b;
+    }
+
+    /* ---------- Compare ---------- */
+    .compare-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--white); box-shadow: var(--shadow); }
+    table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.9rem; }
+    caption { text-align: left; padding: 1.2rem 1.4rem 0; font-weight: 600; font-family: var(--font-display); }
+    thead th {
+      text-align: left; font-family: var(--font-display); font-size: 0.78rem;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+      padding: 1.1rem 1.2rem; border-bottom: 1px solid var(--line);
+      background: #fbfaff;
+    }
+    tbody th, tbody td { padding: 0.95rem 1.2rem; border-bottom: 1px solid #f0eff8; text-align: left; vertical-align: top; }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    tbody th { font-family: var(--font-display); font-size: 0.95rem; white-space: nowrap; background: #fcfbff; }
+    tbody tr:hover td, tbody tr:hover th { background: #f7f6ff; }
+    td .lvl-chip {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-weight: 600; font-size: 0.82rem; color: #312e81;
+      background: #eef0ff; border-radius: 999px; padding: 0.12rem 0.55rem;
+    }
+    td .per { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+    td .board-tag { display: inline-block; margin-top: 0.3rem; font-size: 0.72rem; font-weight: 600; color: #92580a; background: var(--amber-soft); border-radius: 999px; padding: 0.1rem 0.5rem; }
+    td.empty { color: #b6b8c9; }
+    .compare-note { max-width: 70ch; color: var(--muted); margin-bottom: 1.6rem; }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      background: var(--ink); color: rgba(255, 255, 255, 0.65);
+      padding-block: 3rem; margin-top: 2rem;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; }
+    .footer-brand { display: flex; align-items: center; gap: 0.8rem; color: var(--white); }
+    .footer-brand .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+    .footer-brand strong { font-family: var(--font-display); font-size: 0.95rem; display: block; }
+    .footer-brand span { font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+    .site-footer p { font-size: 0.8rem; max-width: 60ch; }
+    .site-footer a { color: #c7d2fe; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* ---------- Reveal animation ---------- */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .ladder { grid-template-columns: repeat(3, 1fr); }
+      .path-track { grid-template-columns: repeat(3, 1fr); }
+      .split { grid-template-columns: 1fr; }
+      .level-stats { grid-template-columns: repeat(2, 1fr); }
+      .unit summary { grid-template-columns: minmax(76px, auto) minmax(0, 1fr) auto; }
+      .unit summary .periods { display: none; }
+    }
+    @media (max-width: 720px) {
+      .nav-toggle { display: inline-flex; }
+      .nav {
+        display: none; position: absolute; left: 1.25rem; right: 1.25rem; top: calc(100% + 0.5rem);
+        flex-direction: column; align-items: stretch; gap: 0.2rem;
+        background: var(--ink-2); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px; padding: 0.6rem; box-shadow: var(--shadow-lg);
+      }
+      .nav.open { display: flex; }
+      .nav a { padding: 0.7rem 0.9rem; border-radius: 10px; }
+      .nav .nav-cta { margin-left: 0; text-align: center; }
+      .ladder { grid-template-columns: repeat(2, 1fr); }
+      .path-track { grid-template-columns: repeat(2, 1fr); }
+      .unit summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.7rem; padding: 0.9rem; }
+      .unit-body { padding: 0 0.9rem 1rem; }
+      .hero h1 { max-width: none; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .ladder { grid-template-columns: 1fr 1fr; }
+      .level-stats { grid-template-columns: 1fr 1fr; }
+      .hero-chips li { font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="VISIO IT Solutions, back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5l8 14 8-14" />
+            <path d="M12 3v2" />
+          </svg>
+        </span>
+        <span class="brand-text"><strong>VISIO</strong><span>IT Solutions</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav" id="primary-nav" aria-label="Primary">
+        <a href="#path">Path</a>
+        <a href="#std7">Std 7 planner</a>
+        <a href="#compare">Entry points</a>
+        <a class="nav-cta" href="#compare">Compare</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="top">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <p class="eyebrow">VISIO IT Solutions · Training partner</p>
+        <h1>AI-integrated <span class="grad">school curriculum</span> for student development</h1>
+        <p class="lead">A class-by-class planner from Std 7 to Std 12. Every student starts from scratch, learns at a pace that suits the class they join in, and builds real AI tools at every level.</p>
+        <ul class="hero-chips" aria-label="Program at a glance">
+          <li><strong>6-year</strong> path</li>
+          <li><strong>Std 7 → 12</strong> classes</li>
+          <li><strong>2 periods</strong> a week</li>
+          <li><strong>40 min</strong> per period</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="#std7">
+            Explore the Std 7 planner
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#compare">Compare entry points</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Level ladder ============ -->
+    <div class="wrap ladder-wrap">
+      <nav class="ladder reveal" aria-label="Level ladder">
+        <a class="ladder-step is-current" href="#std7"><span class="lvl">Level 1</span><strong>Explorer</strong><span class="cls">Std 7</span></a>
+        <a class="ladder-step" href="#compare"><span class="lvl">Level 2</span><strong>Thinker</strong><span class="cls">Std 8</span></a>
+        <a class="ladder-step" href="#compare"><span class="lvl">Level 3</span><strong>Coder</strong><span class="cls">Std 9</span></a>
+        <a class="ladder-step" href="#compare"><span class="lvl">Level 4</span><strong>Builder</strong><span class="cls">Std 10</span></a>
+        <a class="ladder-step" href="#compare"><span class="lvl">Level 5</span><strong>Engineer</strong><span class="cls">Std 11</span></a>
+        <a class="ladder-step" href="#compare"><span class="lvl">Level 6</span><strong>Innovator</strong><span class="cls">Std 12</span></a>
+      </nav>
+    </div>
+
+    <!-- ============ Join path ============ -->
+    <section id="path">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Entry &amp; pace</span>
+          <h2>When does the student join the program?</h2>
+          <p>Six years, six levels, one finish line. Students who join later start at a fast-start level so they still graduate as an AI Innovator.</p>
+        </div>
+
+        <div class="path-card reveal">
+          <div class="path-top">
+            <h3>6-year path · joined in Std 7</h3>
+            <span class="path-note">Full school year · 72 periods a year · 2 periods a week</span>
+          </div>
+          <ol class="path-track" aria-label="Six-year level path">
+            <li class="path-node"><strong>Std 7</strong><span>Level 1 · Explorer</span></li>
+            <li class="path-node"><strong>Std 8</strong><span>Level 2 · Thinker</span></li>
+            <li class="path-node"><strong>Std 9</strong><span>Level 3 · Coder</span></li>
+            <li class="path-node"><strong>Std 10</strong><span>Level 4 · Builder</span></li>
+            <li class="path-node"><strong>Std 11</strong><span>Level 5 · Engineer</span></li>
+            <li class="path-node"><strong>Std 12</strong><span>Level 6 · Innovator</span></li>
+          </ol>
+          <ul class="legend" aria-label="Planner legend">
+            <li><span class="dot regular" aria-hidden="true"></span> Regular year</li>
+            <li><span class="dot board" aria-hidden="true"></span> Board year: April to November only, no AI classes December to March</li>
+            <li><span class="dot upcoming" aria-hidden="true"></span> Not yet joined</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Std 7 ============ -->
+    <section id="std7" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="level-hero reveal">
+          <p class="level-badge"><span class="pill">Std 7</span> Level 1</p>
+          <h2>AI <span>Explorer</span></h2>
+          <p>No coding needed to start. Students learn what AI is through play, unplugged games and Scratch, then teach a computer to recognise pictures and sounds.</p>
+
+          <div class="level-stats">
+            <div class="stat"><strong>Year 1 of 6</strong><span>In the path</span></div>
+            <div class="stat"><strong>72 periods</strong><span>A year</span></div>
+            <div class="stat"><strong>2 periods</strong><span>A week</span></div>
+            <div class="stat"><strong>Full year</strong><span>School year</span></div>
+          </div>
+
+          <div class="cert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/>
+            </svg>
+            <p>Certificate earned this year<strong>Level 1 · AI Explorer</strong>Issued by VISIO IT Solutions and the school</p>
+          </div>
+        </div>
+
+        <!-- Planner -->
+        <div class="planner-head reveal">
+          <div>
+            <h3>Period-by-period planner</h3>
+            <p>Open a unit, then tap any period to see what happens in it and the output. Highlighted periods are where an output is finished.</p>
+          </div>
+          <span class="total-pill">Total periods <strong>72</strong></span>
+        </div>
+
+        <div class="units">
+          <!-- Unit 1 -->
+          <details class="unit reveal" open>
+            <summary>
+              <span class="month">Apr–May</span>
+              <span class="unit-title"><strong>What is AI?</strong><span>Unit output: <b>AI-around-me poster</b> · Slides, Quick, Draw!</span></span>
+              <span class="periods"><strong>8</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · AI-around-me poster</span><span class="tag">Slides</span><span class="tag">Quick, Draw!</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>AI around us</h4><p>Hunt for AI in phones, shops, games and transport; sort examples into AI and not AI.</p><span class="output">AI-around-me list</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>How machines learn from examples</h4><p>Play a “teach the robot” game with picture cards; compare fixed rules with learning.</p><span class="output">Rules vs learning sheet</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Try real AI demos</h4><p>Play Quick, Draw! and try image search; note when the AI gets it wrong and why.</p><span class="output">AI demo log and poster</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>AI-around-me poster</h4><p>Design a poster showing five AI uses in daily life and present it.</p><span class="output">AI-around-me poster</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 2 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Jun–Jul</span>
+              <span class="unit-title"><strong>Computational thinking (unplugged)</strong><span>Unit output: <b>Flowchart of a daily routine</b> · Paper, cards, Code.org unplugged</span></span>
+              <span class="periods"><strong>10</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · Flowchart of a daily routine</span><span class="tag">Paper</span><span class="tag">Cards</span><span class="tag">Code.org unplugged</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>Patterns everywhere</h4><p>Find patterns in numbers, tiles and timetables.</p><span class="output">Pattern worksheet</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Breaking problems into steps</h4><p>Break “getting ready for school” into clear steps.</p><span class="output">Step list</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Algorithms and flowcharts</h4><p>Draw flowcharts for daily routines and test them on a partner.</p><span class="output">Flowchart of a daily routine</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>Debugging a routine</h4><p>Find and fix mistakes in each other’s instructions.</p><span class="output">Corrected flowchart</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 3 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Jul–Sep</span>
+              <span class="unit-title"><strong>Coding with Scratch</strong><span>Unit output: <b>Two Scratch mini-games</b> · Scratch 3.0</span></span>
+              <span class="periods"><strong>16</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · Two Scratch mini-games</span><span class="tag">Scratch 3.0</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>Sprites, events and motion</h4><p>Make a sprite move and talk on key presses.</p><span class="output">Animated greeting card</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Loops and repetition</h4><p>Draw shapes and patterns with repeat blocks.</p><span class="output">Pattern artist project</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Conditions and sensing</h4><p>Make a sprite react to colours and edges.</p><span class="output">Maze game</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>Variables: score and timer</h4><p>Add a score and countdown to a game.</p><span class="output">Catch-the-fruit game</span></div></article>
+                <article class="period-item"><span class="p-num">P5</span><div><h4>Game jam</h4><p>Plan, build and playtest a mini-game in pairs.</p><span class="output">Two Scratch mini-games</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 4 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Oct</span>
+              <span class="unit-title"><strong>Data is everything</strong><span>Unit output: <b>Class survey bar chart</b> · Google Sheets</span></span>
+              <span class="periods"><strong>8</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · Class survey bar chart</span><span class="tag">Google Sheets</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>What is data?</h4><p>Collect class data: favourite foods, travel to school.</p><span class="output">Class data table</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Sorting and labelling</h4><p>Label pictures into groups; discuss tricky cases.</p><span class="output">Labelled picture set</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Charts that tell a story</h4><p>Make and read bar charts in Sheets.</p><span class="output">Class survey bar chart</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>Good and bad data</h4><p>Find missing or one-sided data in examples.</p><span class="output">Data checklist</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 5 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Nov–Dec</span>
+              <span class="unit-title"><strong>Teach a machine (Teachable Machine)</strong><span>Unit output: <b>Image and sound models</b> · Teachable Machine</span></span>
+              <span class="periods"><strong>12</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · Image and sound models</span><span class="tag">Teachable Machine</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>Image model: train, test, improve</h4><p>Train a model on three kinds of objects; test with new photos; add better examples.</p><span class="output">Image recognition model</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Sound model</h4><p>Record claps, whistles and words; train and test a sound model.</p><span class="output">Sound model</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Pose model</h4><p>Train poses such as hands up and hands down.</p><span class="output">Pose model</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>Waste-sorting camera</h4><p>Collect photos of dry, wet and recyclable waste and train the sorter.</p><span class="output">Waste-sorting camera</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 6 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Jan</span>
+              <span class="unit-title"><strong>AI meets Scratch</strong><span>Unit output: <b>AI-powered Scratch game</b> · PictoBlox, Scratch</span></span>
+              <span class="periods"><strong>10</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · AI-powered Scratch game</span><span class="tag">PictoBlox</span><span class="tag">Scratch</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>Connecting a model to Scratch</h4><p>Load a trained model into PictoBlox blocks.</p><span class="output">Model-controlled sprite</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Gesture-controlled game</h4><p>Build rock-paper-scissors played with hand gestures.</p><span class="output">Gesture-controlled game</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Leaf and plant identifier</h4><p>Train on school-garden leaves and show plant facts.</p><span class="output">Leaf and plant identifier</span></div></article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Unit 7 -->
+          <details class="unit reveal">
+            <summary>
+              <span class="month">Feb</span>
+              <span class="unit-title"><strong>Good AI citizens + project showcase</strong><span>Unit output: <b>Showcase project</b> · Teachable Machine, Scratch</span></span>
+              <span class="periods"><strong>8</strong> periods</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="unit-body">
+              <div class="tools-line"><span class="tag output">Unit output · Showcase project</span><span class="tag">Teachable Machine</span><span class="tag">Scratch</span></div>
+              <div class="period-list">
+                <article class="period-item"><span class="p-num">P1</span><div><h4>Is AI fair?</h4><p>Test models on different people and objects; find where they fail.</p><span class="output">Fairness test notes</span></div></article>
+                <article class="period-item"><span class="p-num">P2</span><div><h4>Fake or real? Staying safe online</h4><p>Spot edited photos and fake videos; agree class safety rules.</p><span class="output">Online safety pledge</span></div></article>
+                <article class="period-item"><span class="p-num">P3</span><div><h4>Finish the showcase project</h4><p>Polish the best project, add instructions and test it once more.</p><span class="output">Showcase project</span></div></article>
+                <article class="period-item"><span class="p-num">P4</span><div><h4>Showcase and certificate</h4><p>Present to parents and class; share projects by QR code.</p><span class="output">Showcase + level certificate</span></div></article>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Tools + outcomes -->
+        <div class="split">
+          <div class="card reveal">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.8-2.8 2.4-2.8z"/></svg>
+              Tools students build
+            </h3>
+            <p class="sub">Real, usable projects that leave the classroom.</p>
+            <div class="tool-grid">
+              <div class="tool">
+                <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M6 7V5h12v2M5 7l1 13h12l1-13"/><path d="M9 11v5M15 11v5"/></svg></span>
+                <div><strong>Waste-sorting camera</strong><span>Used by the school eco club</span></div>
+              </div>
+              <div class="tool">
+                <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c5 0 8-4 8-9-5 0-8 3-8 9z"/><path d="M12 21c-5 0-8-4-8-9 5 0 8 3 8 9z"/><path d="M12 21V9"/></svg></span>
+                <div><strong>Leaf and plant identifier</strong><span>Used in science class and the garden</span></div>
+              </div>
+              <div class="tool">
+                <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/></svg></span>
+                <div><strong>Times-table and fractions quiz game</strong><span>Played by juniors</span></div>
+              </div>
+              <div class="tool">
+                <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a2 2 0 1 1 4 0v5M11 11V5a2 2 0 1 1 4 0v6M15 11V7a2 2 0 1 1 4 0v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.5 13a2 2 0 0 1 3.2-2.3L11 14"/></svg></span>
+                <div><strong>Gesture-controlled game</strong><span>Shared with friends and family</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+              By the end of the year they can
+            </h3>
+            <ul class="checklist">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Explain how AI learns from examples</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Build games with loops and conditions in Scratch</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Train image and sound models</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Spot unfair or fake AI</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem; font-size: 1.05rem;">All outputs this year</h3>
+            <p class="sub">Every output finished across the seven units.</p>
+            <div class="outputs-cloud" aria-label="All outputs this year">
+              <span>AI-around-me poster</span><span>Rules vs learning sheet</span><span>AI demo log</span><span>Pattern worksheet</span><span>Step list</span><span>Flowchart of a daily routine</span><span>Animated greeting card</span><span>Pattern artist project</span><span>Maze game</span><span>Catch-the-fruit game</span><span>Two Scratch mini-games</span><span>Class data table</span><span>Labelled picture set</span><span>Class survey bar chart</span><span>Data checklist</span><span>Image recognition model</span><span>Sound model</span><span>Pose model</span><span>Waste-sorting camera</span><span>Model-controlled sprite</span><span>Gesture-controlled game</span><span>Leaf and plant identifier</span><span>Fairness test notes</span><span>Online safety pledge</span><span>Showcase project</span><span>Level certificate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Compare ============ -->
+    <section id="compare" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Entry points</span>
+          <h2>Compare the three entry points</h2>
+          <p class="compare-note" style="margin-top: 0.9rem;">Different start, different pace, same finish: every student reaches Level 6 and graduates as an AI Innovator in Std 12.</p>
+        </div>
+
+        <div class="compare-wrap reveal">
+          <table>
+            <caption>Level and period load by class and entry point</caption>
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Joined in Std 7</th>
+                <th scope="col">Joined in Std 8</th>
+                <th scope="col">Joined in Std 9</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Std 7</th>
+                <td><span class="lvl-chip">L1 Explorer</span><span class="per">72 periods</span></td>
+                <td class="empty">—</td>
+                <td class="empty">—</td>
+              </tr>
+              <tr>
+                <th scope="row">Std 8</th>
+                <td><span class="lvl-chip">L2 Thinker</span><span class="per">72 periods</span></td>
+                <td><span class="lvl-chip">L1–2 Fast Start</span><span class="per">72 periods</span></td>
+                <td class="empty">—</td>
+              </tr>
+              <tr>
+                <th scope="row">Std 9</th>
+                <td><span class="lvl-chip">L3 Coder</span><span class="per">108 periods</span></td>
+                <td><span class="lvl-chip">L3 Coder</span><span class="per">108 periods</span></td>
+                <td><span class="lvl-chip">L1–3 Launch</span><span class="per">108 periods</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Std 10</th>
+                <td><span class="lvl-chip">L4 Builder</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+                <td><span class="lvl-chip">L4 Builder</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+                <td><span class="lvl-chip">L3+ Coder</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Std 11</th>
+                <td><span class="lvl-chip">L5 Engineer</span><span class="per">108 periods</span></td>
+                <td><span class="lvl-chip">L5 Engineer</span><span class="per">108 periods</span></td>
+                <td><span class="lvl-chip">L4–5 Accelerate</span><span class="per">108 periods</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Std 12</th>
+                <td><span class="lvl-chip">L6 Innovator</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+                <td><span class="lvl-chip">L6 Innovator</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+                <td><span class="lvl-chip">L6 Innovator</span><span class="per">52 periods</span><span class="board-tag">Board year</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/><path d="M12 3v2"/></svg>
+        </span>
+        <span><strong>VISIO IT Solutions</strong><span>AI &amp; ML Program for Std 7 to 12</span></span>
+      </div>
+      <p>Periods are 40 minutes; planner months follow an April-to-March school year and can shift to the school calendar.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile navigation
+    const navToggle = document.getElementById('navToggle');
+    const nav = document.getElementById('primary-nav');
+    navToggle?.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    nav?.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        nav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Reading progress
+    const progress = document.getElementById('progress');
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      progress.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
+    };
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Scroll reveal
+    const items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      items.forEach((item) => observer.observe(item));
+    } else {
+      items.forEach((item) => item.classList.add('in'));
+    }
+  </script>
+</body>
+</html>
